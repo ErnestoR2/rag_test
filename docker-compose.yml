@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  rag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag_api
+    ports:
+      - "8000:8000"
+    volumes:
+      # PDF source — place employee_handbook.pdf here before docker-compose up
+      - ./data:/app/data
+      # Persisted ChromaDB vector store — survives container restarts
+      - ./vector_store:/app/vector_store
+    env_file:
+      - .env
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
